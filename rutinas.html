@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movesense – Rutinas</title>
+  <link rel="stylesheet" href="css/stylerutinas.css" />
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <a href="perfilusuario.html" class="back-link">← Volver al inicio</a>
+    <h1 class="topbar-title">RUTINAS</h1>
+
+    <div class="topbar-user">
+      <div class="topbar-user-text">
+        <span>¡Hola, María!</span>
+        <small>Día 15 de recuperación</small>
+      </div>
+      <img src="img/avatar.png" alt="María" class="topbar-avatar" />
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- FILTROS LATERALES -->
+    <aside class="sidebar">
+      <div class="filter-group">
+        <label class="filter-label">
+          Valoración
+          <span>1–5</span>
+        </label>
+        <input type="range" min="1" max="5" value="3" />
+      </div>
+
+      <div class="filter-group">
+        <p class="filter-title">Tipo de rutina</p>
+        <label><input type="checkbox" checked /> Diaria</label>
+        <label><input type="checkbox" checked /> Interdiaria</label>
+        <label><input type="checkbox" checked /> Semanal</label>
+      </div>
+
+      <div class="filter-group">
+        <p class="filter-title">Tipo de terapia</p>
+        <label><input type="checkbox" checked /> Rodilla</label>
+        <label><input type="checkbox" checked /> Espalda baja</label>
+        <label><input type="checkbox" checked /> Brazo</label>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="content">
+
+      <!-- BUSCADOR -->
+      <div class="search-wrapper">
+        <input type="text" placeholder="Search" class="search-input" />
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <!-- GRID DE RUTINAS -->
+      <div class="routines-grid">
+
+        <!-- Rutina Matutina -->
+        <article class="routine-card">
+          <div class="routine-header">
+            <div class="routine-icon icon-yellow">
+              <img src="img/icon-rutina-matutina.png" alt="">
+            </div>
+            <div>
+              <h2>Rutina Matutina</h2>
+              <span class="routine-subtitle">Para empezar el día con energía</span>
+            </div>
+          </div>
+
+          <p class="routine-text">
+            Ejercicios suaves de movilidad y activación para despertar tu cuerpo.
+            Perfecta para comenzar el día sin forzar las articulaciones.
+          </p>
+
+          <div class="routine-stats">
+            <div>
+              <h4>6</h4>
+              <span>Ejercicios</span>
+            </div>
+            <div>
+              <h4>15</h4>
+              <span>Minutos</span>
+            </div>
+            <div>
+              <h4>7</h4>
+              <span>Días/Semana</span>
+            </div>
+          </div>
+
+          <div class="routine-actions">
+            <button class="btn-ghost">Ver detalles</button>
+            <button class="btn-main">Agregar rutina</button>
+          </div>
+        </article>
+
+        <!-- Rutina Nocturna -->
+        <article class="routine-card">
+          <div class="routine-header">
+            <div class="routine-icon icon-dark">
+              <img src="img/icon-rutina-nocturna.png" alt="">
+            </div>
+            <div>
+              <h2>Rutina Nocturna</h2>
+              <span class="routine-subtitle">Relajación antes de dormir</span>
+            </div>
+          </div>
+
+          <p class="routine-text">
+            Estiramientos suaves y técnicas de relajación para liberar la tensión
+            del día y preparar el cuerpo para el descanso.
+          </p>
+
+          <div class="routine-stats">
+            <div>
+              <h4>5</h4>
+              <span>Ejercicios</span>
+            </div>
+            <div>
+              <h4>12</h4>
+              <span>Minutos</span>
+            </div>
+            <div>
+              <h4>5</h4>
+              <span>Días/Semana</span>
+            </div>
+          </div>
+
+          <div class="routine-actions">
+            <button class="btn-ghost">Ver detalles</button>
+            <button class="btn-main">Agregar rutina</button>
+          </div>
+        </article>
+
+        <!-- Rehabilitación de Rodilla -->
+        <article class="routine-card">
+          <div class="routine-header">
+            <div class="routine-icon icon-blue">
+              <img src="img/icon-rodilla.png" alt="">
+            </div>
+            <div>
+              <h2>Rehabilitación de Rodilla</h2>
+              <span class="routine-subtitle">Enfoque principal en rodilla derecha</span>
+            </div>
+          </div>
+
+          <p class="routine-text">
+            Ejercicios específicos para fortalecer los músculos alrededor de la rodilla
+            y mejorar el rango de movimiento.
+          </p>
+
+          <div class="routine-stats">
+            <div>
+              <h4>8</h4>
+              <span>Ejercicios</span>
+            </div>
+            <div>
+              <h4>20</h4>
+              <span>Minutos</span>
+            </div>
+            <div>
+              <h4>4</h4>
+              <span>Días/Semana</span>
+            </div>
+          </div>
+
+          <div class="routine-actions">
+            <button class="btn-ghost" data-detail="rodilla">Ver detalles</button>
+            <button class="btn-main">Agregar rutina</button>
+          </div>
+        </article>
+
+        <!-- Fortalecimiento de Brazos -->
+        <article class="routine-card">
+          <div class="routine-header">
+            <div class="routine-icon icon-pink">
+              <img src="img/icon-brazos.png" alt="">
+            </div>
+            <div>
+              <h2>Fortalecimiento de Brazos</h2>
+              <span class="routine-subtitle">Hombros y brazos</span>
+            </div>
+          </div>
+
+          <p class="routine-text">
+            Ejercicios para mejorar la fuerza y movilidad de hombros, brazos y muñecas.
+            Incluye ejercicios con resistencia ligera.
+          </p>
+
+          <div class="routine-stats">
+            <div>
+              <h4>7</h4>
+              <span>Ejercicios</span>
+            </div>
+            <div>
+              <h4>18</h4>
+              <span>Minutos</span>
+            </div>
+            <div>
+              <h4>3</h4>
+              <span>Días/Semana</span>
+            </div>
+          </div>
+
+          <div class="routine-actions">
+            <button class="btn-ghost">Ver detalles</button>
+            <button class="btn-main">Agregar rutina</button>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- BOTÓN VER MÁS -->
+      <div class="see-more">
+        <button class="see-more-btn">Ver más</button>
+      </div>
+
+    </section>
+  </main>
+  <script src="js/main.js"></script>
+</body>
+</html>

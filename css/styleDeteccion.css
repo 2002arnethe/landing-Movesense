@@ -1,0 +1,232 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background-color: #f5f7ff;
+}
+
+/* === HEADER === */
+.top-bar {
+    background-color: #7ee0df;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.back-link {
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    color: #222;
+}
+
+.top-title {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.back-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.user-pill {
+    background-color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 50px;
+}
+
+/* === MAIN === */
+.main-container {
+    width: 95%;
+    max-width: 850px;
+    margin: auto;
+    padding: 20px 0;
+    text-align: center;
+}
+
+.section-title {
+    margin-top: 20px;
+    margin-bottom: 10px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* Caja de cámara */
+.camera-box {
+    width: 450px;
+    height: 450px;
+    margin: auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 0 10px #d1d1d1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.selector-card {
+    background: white;
+    margin: 25px auto;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 0 10px #dddddd;
+    text-align: left;
+    width: 90%;
+}
+
+.label {
+    font-weight: 600;
+}
+
+.select-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #b7b7b7;
+    border-radius: 8px;
+    margin-top: 6px;
+}
+
+.divider {
+    margin: 20px 0 10px;
+    font-weight: 600;
+    color: #666;
+}
+
+#label-container {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background-color: #f5f7ff;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #222;
+}
+
+/* === BOTÓN PRINCIPAL === */
+.btn-start {
+    margin-top: 15px;
+    padding: 14px 28px;
+    background-color: #4cc6b6;
+    border: none;
+    color: white;
+    font-size: 17px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.btn-start:hover {
+    background-color: #3bb0a1;
+}
+
+/* === FOOTER === */
+.footer {
+    margin-top: 40px;
+    background-color: #a1e6e4;
+    padding: 20px;
+    text-align: center;
+}
+
+@media (max-width: 1024px) {
+    .camera-box {
+        width: 350px;
+        height: 350px;
+    }
+
+    .top-title {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* Header */
+    .top-bar {
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 16px;
+        text-align: center;
+    }
+
+    .top-title {
+        font-size: 18px;
+    }
+
+    .user-pill {
+        padding: 5px 12px;
+        font-size: 12px;
+    }
+
+    /* Main container */
+    .main-container {
+        width: 100%;
+        padding: 14px 12px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        margin-top: 14px;
+    }
+
+    /* Camera box */
+    .camera-box {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        border-radius: 10px;
+    }
+
+    /* Selector card */
+    .selector-card {
+        width: 95%;
+        padding: 16px;
+        margin: 20px auto;
+    }
+
+    .select-input {
+        padding: 8px;
+        font-size: 14px;
+    }
+
+    #label-container {
+        font-size: 13px;
+    }
+
+    /* Botón */
+    .btn-start {
+        width: 100%;
+        padding: 12px 0;
+        font-size: 15px;
+    }
+
+    /* Footer */
+    .footer {
+        font-size: 13px;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .top-title {
+        font-size: 17px;
+    }
+
+    .camera-box {
+        aspect-ratio: 1 / 1;
+        width: 100%;
+    }
+
+    .selector-card {
+        width: 100%;
+    }
+
+    .btn-start {
+        font-size: 14px;
+    }
+}

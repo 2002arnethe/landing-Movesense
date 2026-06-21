@@ -1,0 +1,469 @@
+/* RESET BÁSICO */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #0e8c74; /* verde de fondo general */
+    color: #1d3242;
+}
+
+/* NAVBAR */
+.navbar {
+    background: #0e8c74;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.logo {
+    height: 40px;
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.icon {
+    width: 26px;
+    cursor: pointer;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.username {
+    color: white;
+    font-weight: bold;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+
+/* SECCIÓN BIENVENIDA */
+.welcome-section {
+    text-align: center;
+    background-color: #e6f5f2;
+    padding: 40px 20px 50px;
+}
+
+.welcome-section h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+    color: #0b5f52;
+}
+
+.subtext {
+    color: #444;
+    margin-bottom: 25px;
+}
+
+.progress-box {
+    background: white;
+    padding: 20px;
+    width: 70%;
+    max-width: 720px;
+    margin: auto;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.progress-item h2 {
+    font-size: 26px;
+    margin-bottom: 5px;
+    color: #0b5f52;
+}
+
+.progress-item p {
+    color: #555;
+    font-size: 14px;
+}
+
+/* GRID DE TARJETAS */
+.cards-grid {
+    padding: 40px 50px 50px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+/* Tarjeta base */
+.card {
+    background: #ffffff;
+    padding: 22px 22px 18px;
+    border-radius: 22px;
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.12);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 22px rgba(0, 0, 0, 0.18);
+}
+
+/* Header: icono + textos */
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+/* Icono con fondo redondeado */
+.card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-icon img {
+    width: 30px;
+}
+
+/* Variantes de color */
+.card-icon-green {
+    background: linear-gradient(135deg, #8fe0b3, #3ba97a);
+}
+
+.card-icon-blue {
+    background: linear-gradient(135deg, #86d7ff, #2f7fe6);
+}
+
+.card-icon-red {
+    background: linear-gradient(135deg, #ff9b8c, #e14444);
+}
+
+.card-icon-pink {
+    background: linear-gradient(135deg, #ff9cdf, #ff4f87);
+}
+
+.card-icon-lime {
+    background: linear-gradient(135deg, #c3f58b, #61b832);
+}
+
+.card-icon-purple {
+    background: linear-gradient(135deg, #c3b6ff, #7b57ff);
+}
+
+.card h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #203040;
+}
+
+/* Subtítulo */
+.card-subtitle {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: #7a8a9b;
+}
+
+/* Texto principal */
+.card-text {
+    margin: 6px 0 14px;
+    font-size: 14px;
+    color: #4a5a69;
+}
+
+/* Footer de tarjeta */
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 14px;
+    background-color: #e6f5f2;
+    padding: 10px 12px;
+}
+
+.card-stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-stat strong {
+    font-size: 13px;
+    color: #203040;
+}
+
+.card-stat span {
+    font-size: 11px;
+    color: #6b7b88;
+}
+
+/* Botón inferior */
+.btn-footer {
+    border: none;
+    background-color: #0e8c74;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.btn-footer:hover {
+    background-color: #0b6d5a;
+}
+
+/* MOTIVACIÓN FINAL */
+.motivacion {
+    background-color: #eef8ff;
+    text-align: center;
+    padding: 50px 30px;
+    border-top: 2px solid #dcecff;
+    border-bottom: 2px solid #dcecff;
+}
+
+.motivacion h3 {
+    font-size: 26px;
+    color: #1d3242;
+    margin-bottom: 10px;
+}
+
+.mot-text {
+    width: 70%;
+    max-width: 720px;
+    margin: auto;
+    color: #4a5a69;
+    font-size: 15px;
+}
+
+.tags {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.tag {
+    background: #ffe28a;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: bold;
+    color: #433b00;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+/* FOOTER */
+.footer {
+    background-color: #ffffff;
+    padding: 40px 60px;
+    display: grid;
+    grid-template-columns: 1.5fr 1.2fr 1fr 1fr 1.3fr;
+    gap: 40px;
+    color: #1a1a1a;
+    border-top: 1px solid #e6e6e6;
+}
+
+.footer-logo-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.footer-logo {
+    width: 95px;
+}
+
+.footer-col h4,
+.footer-contact h4 {
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #0e8c74;
+}
+
+.footer-col p,
+.footer-col a {
+    color: #444;
+    margin-bottom: 7px;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.footer-contact p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #444;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.icon-text {
+    font-size: 16px;
+}
+
+.btn-contactar {
+    margin-top: 15px;
+    background-color: #0e8c74;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 120px;
+}
+
+.btn-contactar:hover {
+    background-color: #0b6d5a;
+}
+
+
+@media (max-width: 1024px) {
+
+    .progress-box {
+        width: 85%;
+    }
+
+    .cards-grid {
+        padding: 30px 30px 40px;
+        grid-template-columns: 1fr; /* una columna en tablet */
+    }
+
+    .mot-text {
+        width: 85%;
+    }
+
+    .footer {
+        grid-template-columns: 1.5fr 1fr 1fr;
+        padding: 30px 30px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* NAVBAR: más compacta */
+    .navbar {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .navbar-right {
+        gap: 12px;
+    }
+
+    .username {
+        font-size: 13px;
+    }
+
+    .icon {
+        width: 22px;
+    }
+
+    .avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    /* BIENVENIDA */
+    .welcome-section {
+        padding: 30px 16px 40px;
+    }
+
+    .welcome-section h1 {
+        font-size: 24px;
+    }
+
+    .subtext {
+        font-size: 14px;
+    }
+
+    .progress-box {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 420px;
+        padding: 18px 16px;
+        gap: 14px;
+    }
+
+    .progress-item h2 {
+        font-size: 22px;
+    }
+
+    /* CARDS */
+    .cards-grid {
+        padding: 30px 16px 40px;
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        border-radius: 18px;
+    }
+
+    /* MOTIVACIÓN */
+    .motivacion {
+        padding: 40px 18px;
+    }
+
+    .motivacion h3 {
+        font-size: 22px;
+    }
+
+    .mot-text {
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .tags {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .tag {
+        font-size: 13px;
+        padding: 8px 14px;
+    }
+
+    /* FOOTER EN COLUMNA */
+    .footer {
+        grid-template-columns: 1fr;
+        padding: 28px 18px 32px;
+        text-align: center;
+        gap: 24px;
+    }
+
+    .footer-logo-col {
+        align-items: center;
+    }
+
+    .footer-contact p {
+        justify-content: center;
+    }
+
+    .btn-contactar {
+        width: auto;
+        min-width: 140px;
+        padding: 9px 18px;
+        font-size: 13px;
+    }
+}
