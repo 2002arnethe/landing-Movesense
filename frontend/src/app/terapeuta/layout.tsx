@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import { BarChart3, CalendarRange, ClipboardPlus, Home, Users2 } from 'lucide-react'
+import { BarChart3, CalendarRange, ClipboardPlus, Home, QrCode, Users2 } from 'lucide-react'
 import LogoutButton from '../components/LogoutButton'
 
 const NAV = [
   { href: '/terapeuta/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '/terapeuta/pacientes', icon: Users2, label: 'Pacientes' },
-  { href: '/terapeuta/analitica', icon: BarChart3, label: 'Analítica' },
+  { href: '/terapeuta/pacientes', icon: Users2, label: 'Sesiones' },
+  { href: '/terapeuta/analitica', icon: QrCode, label: 'Vincular' },
   { href: '/terapeuta/prescriptor', icon: ClipboardPlus, label: 'Prescriptor' },
   { href: '/terapeuta/agenda', icon: CalendarRange, label: 'Agenda' },
 ]

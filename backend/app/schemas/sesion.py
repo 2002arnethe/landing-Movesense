@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 class IniciarSesionRequest(BaseModel):
     rutina_id: UUID | None = None
     ejercicio_id: UUID | None = None
+    nombre_ejercicio: str | None = None
     cita_id: UUID | None = None
 
 

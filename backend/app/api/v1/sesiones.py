@@ -38,6 +38,7 @@ async def iniciar_sesion(
         paciente_id=current_user.user_id,
         rutina_id=body.rutina_id,
         ejercicio_id=body.ejercicio_id,
+        nombre_ejercicio=body.nombre_ejercicio,
         cita_id=body.cita_id,
     )
     db.add(sesion)

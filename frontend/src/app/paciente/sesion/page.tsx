@@ -111,7 +111,7 @@ function SesionContent() {
 
     // Inicia sesión en el backend
     try {
-      const sesion = await api.sesiones.iniciar({ ejercicio_id: undefined })
+      const sesion = await api.sesiones.iniciar({ nombre_ejercicio: ejercicio.nombre })
       sesionIdRef.current = sesion.id
     } catch {
       // Si falla el backend, sigue funcionando localmente

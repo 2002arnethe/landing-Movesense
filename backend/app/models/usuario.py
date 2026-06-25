@@ -57,6 +57,7 @@ class PerfilTerapeuta(Base):
     especialidad: Mapped[str | None] = mapped_column(String(150))
     anos_experiencia: Mapped[int | None] = mapped_column()
     institucion: Mapped[str | None] = mapped_column(String(200))
+    codigo_vinculacion: Mapped[str | None] = mapped_column(String(8), unique=True, index=True)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     usuario: Mapped["Usuario"] = relationship(back_populates="perfil_terapeuta")

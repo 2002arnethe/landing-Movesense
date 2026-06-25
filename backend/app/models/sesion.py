@@ -15,6 +15,7 @@ class SesionEjercicio(Base):
     paciente_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("usuarios.id"), nullable=False, index=True)
     rutina_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("rutinas.id"))
     ejercicio_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ejercicios.id"))
+    nombre_ejercicio: Mapped[str | None] = mapped_column(String(200))
     cita_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("citas.id"))
     inicio_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     fin_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
