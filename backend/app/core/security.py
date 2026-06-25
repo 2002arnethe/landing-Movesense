@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
+import hashlib
 import uuid
 
 from jose import JWTError, jwt
@@ -10,12 +11,17 @@ from app.core.config import settings
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
+def _prepare(plain: str) -> str:
+    # bcrypt trunca a 72 bytes; pre-hasheamos con SHA-256 para evitar el límite
+    return hashlib.sha256(plain.encode()).hexdigest()
+
+
 def hash_password(plain: str) -> str:
-    return pwd_context.hash(plain)
+    return pwd_context.hash(_prepare(plain))
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    return pwd_context.verify(_prepare(plain), hashed)
 
 
 def _build_token(subject: str, extra: dict[str, Any], expire_delta: timedelta) -> str:
