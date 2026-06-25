@@ -141,13 +141,16 @@ async def sesiones_recientes_pacientes(
         sesiones.append({
             "sesion_id": str(sesion.id),
             "paciente_nombre": f"{paciente.nombre} {paciente.apellido}",
+            "ejercicio": sesion.nombre_ejercicio or "Ejercicio libre",
             "fecha": sesion.inicio_en.isoformat(),
             "duracion_seg": sesion.duracion_real_seg,
-            "porcentaje_completado": sesion.porcentaje_completado,
+            "porcentaje_completado": float(sesion.porcentaje_completado) if sesion.porcentaje_completado else None,
             "repeticiones_correctas": resumen.repeticiones_correctas if resumen else None,
             "score_postura_promedio": float(resumen.score_postura_promedio) if resumen and resumen.score_postura_promedio else None,
             "efectividad_pct": float(resumen.efectividad_pct) if resumen and resumen.efectividad_pct else None,
             "rom_maximo": resumen.rom_maximo_json if resumen else None,
+            "rom_promedio": resumen.rom_promedio_json if resumen else None,
+            "alertas": resumen.alertas_generadas if resumen else 0,
         })
 
     return {"sesiones": sesiones}

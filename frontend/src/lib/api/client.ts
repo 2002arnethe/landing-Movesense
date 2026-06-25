@@ -87,7 +87,13 @@ export const api = {
         body: JSON.stringify(body),
       }),
     resumen: (sesionId: string) =>
-      fetchWithAuth<any>(`/sesiones/${sesionId}/resumen`),
+      fetchWithAuth<{
+        sesion_id: string
+        score_postura_promedio: number | null
+        repeticiones_correctas: number | null
+        efectividad_pct: number | null
+        rom_maximo_json: Record<string, number> | null
+      }>(`/sesiones/${sesionId}/resumen`),
   },
 
   terapeuta: {

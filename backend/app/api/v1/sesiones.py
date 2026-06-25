@@ -59,9 +59,15 @@ async def ingestar_metricas(
     """
     sesion = await _get_sesion_owned(sesion_id, current_user.user_id, db)
 
+    import time
+    now_ms = int(time.time() * 1000)
     metricas = [
-        MetricaVision(sesion_id=sesion.id, **frame.model_dump())
-        for frame in body.frames
+        MetricaVision(
+            sesion_id=sesion.id,
+            **{k: v for k, v in frame.model_dump().items() if k != 'timestamp_ms'},
+            timestamp_ms=frame.timestamp_ms if frame.timestamp_ms is not None else now_ms + i,
+        )
+        for i, frame in enumerate(body.frames)
     ]
     db.add_all(metricas)
     return {"aceptados": len(metricas)}
