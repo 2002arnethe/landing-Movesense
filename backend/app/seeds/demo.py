@@ -11,9 +11,9 @@ Credenciales:
 import asyncio
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
-from app.core.database import AsyncSessionLocal
+from app.core.database import AsyncSessionLocal, engine
 from app.core.security import hash_password
 from app.models.mensaje import Mensaje
 from app.models.relacion import RelacionTerapeutaPaciente
@@ -21,7 +21,27 @@ from app.models.sesion import ResumenSesion, SesionEjercicio
 from app.models.usuario import PerfilPaciente, PerfilTerapeuta, Usuario
 
 
+async def aplicar_migraciones():
+    """Aplica columnas faltantes que se añadieron después de la creación inicial del schema."""
+    async with engine.begin() as conn:
+        migraciones = [
+            "ALTER TABLE perfiles_terapeuta ADD COLUMN IF NOT EXISTS codigo_vinculacion VARCHAR(8) UNIQUE",
+            "ALTER TABLE sesiones_ejercicio ADD COLUMN IF NOT EXISTS nombre_ejercicio VARCHAR(200)",
+            "CREATE TABLE IF NOT EXISTS mensajes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), remitente_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, destinatario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, contenido TEXT NOT NULL, leido BOOLEAN NOT NULL DEFAULT FALSE, creado_en TIMESTAMPTZ DEFAULT now())",
+            "CREATE INDEX IF NOT EXISTS ix_mensajes_remitente ON mensajes(remitente_id)",
+            "CREATE INDEX IF NOT EXISTS ix_mensajes_destinatario ON mensajes(destinatario_id)",
+        ]
+        for sql in migraciones:
+            try:
+                await conn.execute(text(sql))
+                print(f"  ✓ migración: {sql[:60]}...")
+            except Exception as e:
+                print(f"  ⚠ {e}")
+    print("✓ Migraciones aplicadas\n")
+
+
 async def main():
+    await aplicar_migraciones()
     async with AsyncSessionLocal() as db:
         # ── Fisioterapeuta ─────────────────────────────────────────
         fisio = await db.scalar(select(Usuario).where(Usuario.email == "fisio@movesense.demo"))
