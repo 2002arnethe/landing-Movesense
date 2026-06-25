@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BarChart3, CalendarRange, ClipboardPlus, Home, QrCode, Users2 } from 'lucide-react'
+import { CalendarRange, ClipboardPlus, Home, MessageCircle, QrCode, Users2 } from 'lucide-react'
 import LogoutButton from '../components/LogoutButton'
 
 const NAV = [
@@ -7,6 +7,7 @@ const NAV = [
   { href: '/terapeuta/pacientes', icon: Users2, label: 'Sesiones' },
   { href: '/terapeuta/analitica', icon: QrCode, label: 'Vincular' },
   { href: '/terapeuta/prescriptor', icon: ClipboardPlus, label: 'Prescriptor' },
+  { href: '/terapeuta/mensajes', icon: MessageCircle, label: 'Mensajes' },
   { href: '/terapeuta/agenda', icon: CalendarRange, label: 'Agenda' },
 ]
 

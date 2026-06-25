@@ -24,6 +24,33 @@ from app.models.usuario import PerfilTerapeuta, Usuario
 router = APIRouter(tags=["Vinculación"])
 
 
+# ── Directorio público de fisioterapeutas ─────────────────────
+
+@router.get("/terapeutas/directorio")
+async def directorio_terapeutas(
+    db: AsyncSession = Depends(get_db),
+):
+    """Lista pública de fisioterapeutas disponibles en la plataforma."""
+    rows = await db.execute(
+        select(Usuario, PerfilTerapeuta)
+        .join(PerfilTerapeuta, PerfilTerapeuta.usuario_id == Usuario.id)
+        .where(Usuario.activo == True, Usuario.rol == "fisioterapeuta")
+        .order_by(Usuario.nombre)
+    )
+    terapeutas = []
+    for usuario, perfil in rows.all():
+        terapeutas.append({
+            "id": str(usuario.id),
+            "nombre": usuario.nombre_completo,
+            "especialidad": perfil.especialidad,
+            "colegiatura": perfil.numero_colegiatura,
+            "anos_experiencia": perfil.anos_experiencia,
+            "institucion": perfil.institucion,
+            "codigo_vinculacion": perfil.codigo_vinculacion,
+        })
+    return {"terapeutas": terapeutas}
+
+
 # ── Fisioterapeuta ────────────────────────────────────────────
 
 @router.get("/vinculacion/mi-codigo")

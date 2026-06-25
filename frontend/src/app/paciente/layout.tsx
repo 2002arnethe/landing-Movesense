@@ -1,14 +1,14 @@
 import Link from 'next/link'
-import { BookOpen, CalendarDays, ClipboardList, Dumbbell, Home, TrendingUp } from 'lucide-react'
+import { BookOpen, CalendarDays, ClipboardList, MessageCircle, Stethoscope, Home, TrendingUp } from 'lucide-react'
 import LogoutButton from '../components/LogoutButton'
 
 const NAV = [
   { href: '/paciente/dashboard', icon: Home, label: 'Inicio' },
-  { href: '/paciente/biblioteca', icon: BookOpen, label: 'Biblioteca' },
+  { href: '/paciente/fisioterapeutas', icon: Stethoscope, label: 'Fisioterapeutas' },
+  { href: '/paciente/biblioteca', icon: BookOpen, label: 'Ejercicios' },
   { href: '/paciente/mis-rutinas', icon: ClipboardList, label: 'Mis Rutinas' },
-  { href: '/paciente/sesion', icon: Dumbbell, label: 'Ejercicios' },
-  { href: '/paciente/calendario', icon: CalendarDays, label: 'Calendario' },
   { href: '/paciente/progreso', icon: TrendingUp, label: 'Progreso' },
+  { href: '/paciente/mensajes', icon: MessageCircle, label: 'Mensajes' },
 ]
 
 export default function PacienteLayout({ children }: { children: React.ReactNode }) {
