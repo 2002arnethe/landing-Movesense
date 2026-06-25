@@ -84,10 +84,12 @@ async def obtener_codigo_vinculacion(
 @router.post("/vinculacion/conectar")
 async def conectar_con_terapeuta(
     body: dict,
-    current_user: TokenPayload = Depends(require_paciente),
+    current_user: TokenPayload = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """El paciente ingresa el código de 6 chars para vincularse a su terapeuta."""
+    if current_user.rol != "paciente":
+        raise HTTPException(status_code=400, detail="Solo los pacientes pueden conectarse con un fisioterapeuta. Inicia sesión como paciente.")
     codigo = str(body.get("codigo", "")).strip().upper()
     if not codigo:
         raise HTTPException(status_code=400, detail="Código requerido.")
