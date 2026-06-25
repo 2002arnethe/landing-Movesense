@@ -22,14 +22,18 @@ export default function RegisterPage() {
     try {
       const body: any = { ...form }
       if (form.rol === 'paciente') delete body.numero_colegiatura
-      const res = await fetch(`${BASE}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        credentials: 'include',
-      })
+      let res: Response
+      try {
+        res = await fetch(`${BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        })
+      } catch (networkErr: any) {
+        throw new Error(`No se pudo conectar al servidor (${BASE}). Verifica que el backend esté corriendo en http://localhost:8000`)
+      }
       const data = await res.json()
-      if (!res.ok) throw new Error(data.detail ?? 'Error al registrarse')
+      if (!res.ok) throw new Error(data.detail ?? `Error ${res.status}: ${JSON.stringify(data)}`)
 
       document.cookie = `access_token=${data.access_token}; path=/; max-age=1800`
       document.cookie = `refresh_token=${data.refresh_token}; path=/; max-age=604800`

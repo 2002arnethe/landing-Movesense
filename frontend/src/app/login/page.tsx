@@ -16,14 +16,18 @@ export default function LoginPage() {
     setLoading(true)
     setError('')
     try {
-      const res = await fetch(`${BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-        credentials: 'include',
-      })
+      let res: Response
+      try {
+        res = await fetch(`${BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(form),
+        })
+      } catch (networkErr: any) {
+        throw new Error(`No se pudo conectar al servidor (${BASE}). Verifica que el backend esté corriendo en http://localhost:8000`)
+      }
       const data = await res.json()
-      if (!res.ok) throw new Error(data.detail ?? 'Error al iniciar sesión')
+      if (!res.ok) throw new Error(data.detail ?? `Error ${res.status}: ${JSON.stringify(data)}`)
 
       document.cookie = `access_token=${data.access_token}; path=/; max-age=1800`
       document.cookie = `refresh_token=${data.refresh_token}; path=/; max-age=604800`
