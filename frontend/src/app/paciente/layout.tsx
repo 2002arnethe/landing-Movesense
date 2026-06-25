@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { BookOpen, CalendarDays, ClipboardList, Dumbbell, Home, TrendingUp } from 'lucide-react'
+import LogoutButton from '../components/LogoutButton'
 
 const NAV = [
   { href: '/paciente/dashboard', icon: Home, label: 'Inicio' },
@@ -26,11 +27,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
           </Link>
         ))}
         <div className="mt-auto">
-          <Link href="/login"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors text-sm"
-            onClick={() => { document.cookie = 'access_token=; max-age=0'; document.cookie = 'refresh_token=; max-age=0' }}>
-            Cerrar sesión
-          </Link>
+          <LogoutButton />
         </div>
       </aside>
       <main className="flex-1 overflow-auto">{children}</main>
