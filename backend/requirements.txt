@@ -5,7 +5,11 @@ asyncpg==0.29.0
 pydantic==2.7.1
 pydantic-settings==2.2.1
 python-jose[cryptography]==3.3.0
+<<<<<<< HEAD
 bcrypt==4.1.3
+=======
+passlib[bcrypt]==1.7.4
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
 aiohttp==3.9.5
 redis==5.0.4
 mediapipe==0.10.14

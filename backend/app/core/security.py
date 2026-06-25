@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
+<<<<<<< HEAD
 import hashlib
 import uuid
 
@@ -19,6 +20,24 @@ def hash_password(plain: str) -> str:
 
 def verify_password(plain: str, hashed: str) -> bool:
     return bcrypt.checkpw(_prepare(plain), hashed.encode())
+=======
+import uuid
+
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+
+from app.core.config import settings
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+def hash_password(plain: str) -> str:
+    return pwd_context.hash(plain)
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return pwd_context.verify(plain, hashed)
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
 
 
 def _build_token(subject: str, extra: dict[str, Any], expire_delta: timedelta) -> str:

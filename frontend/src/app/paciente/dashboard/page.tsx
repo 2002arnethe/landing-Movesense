@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -220,4 +221,22 @@ export default function PacienteDashboardPage() {
       </div>
     </div>
   )
+=======
+import { requireRole } from "@/lib/auth/session";
+import { DashboardGreeting } from "@/components/paciente/DashboardGreeting";
+import { ProgressIndicators } from "@/components/paciente/ProgressIndicators";
+import { ModuleGrid } from "@/components/paciente/ModuleGrid";
+
+export default async function PacienteDashboardPage() {
+  // Server-side RBAC: redirige si no es paciente
+  const user = await requireRole("paciente");
+
+  return (
+    <main className="min-h-screen bg-slate-50 p-6 lg:p-10">
+      <DashboardGreeting nombre={user.nombre} />
+      <ProgressIndicators pacienteId={user.id} />
+      <ModuleGrid />
+    </main>
+  );
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
 }

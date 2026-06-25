@@ -3,7 +3,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+<<<<<<< HEAD
 from app.api.v1 import auth, sesiones, terapeuta, vinculacion, mensajes
+=======
+from app.api.v1 import auth, sesiones, terapeuta
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
 from app.core.config import settings
 from app.core.database import engine, Base
 
@@ -34,8 +38,11 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(sesiones.router, prefix="/api/v1")
 app.include_router(terapeuta.router, prefix="/api/v1")
+<<<<<<< HEAD
 app.include_router(vinculacion.router, prefix="/api/v1")
 app.include_router(mensajes.router, prefix="/api/v1")
+=======
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
 
 
 @app.get("/health")

@@ -13,7 +13,11 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
+<<<<<<< HEAD
       test: ["CMD-SHELL", "pg_isready -U movesense -d movesense_db"]
+=======
+      test: ["CMD-SHELL", "pg_isready -U movesense"]
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
       interval: 10s
       timeout: 5s
       retries: 5

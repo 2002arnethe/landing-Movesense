@@ -38,7 +38,10 @@ async def iniciar_sesion(
         paciente_id=current_user.user_id,
         rutina_id=body.rutina_id,
         ejercicio_id=body.ejercicio_id,
+<<<<<<< HEAD
         nombre_ejercicio=body.nombre_ejercicio,
+=======
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
         cita_id=body.cita_id,
     )
     db.add(sesion)
@@ -59,6 +62,7 @@ async def ingestar_metricas(
     """
     sesion = await _get_sesion_owned(sesion_id, current_user.user_id, db)
 
+<<<<<<< HEAD
     import time
     now_ms = int(time.time() * 1000)
     metricas = [
@@ -68,6 +72,11 @@ async def ingestar_metricas(
             timestamp_ms=frame.timestamp_ms if frame.timestamp_ms is not None else now_ms + i,
         )
         for i, frame in enumerate(body.frames)
+=======
+    metricas = [
+        MetricaVision(sesion_id=sesion.id, **frame.model_dump())
+        for frame in body.frames
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
     ]
     db.add_all(metricas)
     return {"aceptados": len(metricas)}

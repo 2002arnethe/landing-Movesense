@@ -108,6 +108,7 @@ async def analitica_paciente(
     return {"paciente_id": str(paciente_id), "evolucion_sesiones": evolucion}
 
 
+<<<<<<< HEAD
 @router.get("/mis-pacientes/sesiones-recientes")
 async def sesiones_recientes_pacientes(
     current_user: TokenPayload = Depends(require_terapeuta),
@@ -156,6 +157,8 @@ async def sesiones_recientes_pacientes(
     return {"sesiones": sesiones}
 
 
+=======
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
 @router.post("/pacientes/{paciente_id}/rutinas")
 async def asignar_rutina(
     paciente_id: UUID,

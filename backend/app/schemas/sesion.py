@@ -7,12 +7,19 @@ from pydantic import BaseModel, Field
 class IniciarSesionRequest(BaseModel):
     rutina_id: UUID | None = None
     ejercicio_id: UUID | None = None
+<<<<<<< HEAD
     nombre_ejercicio: str | None = None
+=======
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
     cita_id: UUID | None = None
 
 
 class FrameMetricaDTO(BaseModel):
+<<<<<<< HEAD
     timestamp_ms: int | None = None
+=======
+    timestamp_ms: int
+>>>>>>> ac86a469e1c192cfa1255b70ce1af39ff955adad
     frame_numero: int | None = None
     angulo_codo_der: float | None = None
     angulo_codo_izq: float | None = None
