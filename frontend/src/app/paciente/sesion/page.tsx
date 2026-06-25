@@ -1,17 +1,22 @@
 'use client'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
+import { usePoseDetection } from '@/lib/hooks/usePoseDetection'
+import { api } from '@/lib/api/client'
 
-const EJERCICIOS: Record<string, { nombre: string; instruccion: string; duracion: number }> = {
-  'flexion-codo':         { nombre: 'Flexión de codo', instruccion: 'Flexiona el codo hasta 90° y vuelve lentamente', duracion: 45 },
-  'sentadilla':           { nombre: 'Sentadilla asistida', instruccion: 'Baja hasta 90° de rodilla, mantén la espalda recta', duracion: 60 },
-  'rotacion-hombro':      { nombre: 'Rotación de hombro', instruccion: 'Realiza círculos lentos con el hombro', duracion: 30 },
-  'extension-lumbar':     { nombre: 'Extensión lumbar', instruccion: 'Extiende suavemente la columna hacia atrás', duracion: 40 },
-  'equilibrio-monopodal': { nombre: 'Equilibrio monopodal', instruccion: 'Mantente sobre un pie con la vista al frente', duracion: 30 },
-  'respiracion':          { nombre: 'Respiración diafragmática', instruccion: 'Inhala profundo por la nariz, exhala por la boca', duracion: 120 },
+const EJERCICIOS: Record<string, { nombre: string; instruccion: string; duracion: number; tips: string[] }> = {
+  'flexion-codo':         { nombre: 'Flexión de codo', instruccion: 'Flexiona el codo hasta 90° y vuelve lentamente', duracion: 45, tips: ['Mantén el codo pegado al cuerpo', 'Movimiento lento y controlado', 'Respira al flexionar'] },
+  'sentadilla':           { nombre: 'Sentadilla asistida', instruccion: 'Baja hasta 90° de rodilla con espalda recta', duracion: 60, tips: ['Rodillas sobre los pies', 'Peso en los talones', 'Espalda recta'] },
+  'rotacion-hombro':      { nombre: 'Rotación de hombro', instruccion: 'Realiza círculos lentos con el hombro', duracion: 30, tips: ['Movimiento suave y circular', 'Hacia adelante y luego atrás', 'Sin forzar'] },
+  'extension-lumbar':     { nombre: 'Extensión lumbar', instruccion: 'Extiende suavemente la columna hacia atrás', duracion: 40, tips: ['Movimiento controlado', 'Para si hay dolor', 'Sostén 2 segundos'] },
+  'equilibrio-monopodal': { nombre: 'Equilibrio monopodal', instruccion: 'Mantente sobre un pie con la vista al frente', duracion: 30, tips: ['Vista fija en un punto', 'Núcleo contraído', 'Usa pared si necesitas'] },
+  'respiracion':          { nombre: 'Respiración diafragmática', instruccion: 'Inhala 4s por nariz, exhala 6s por boca', duracion: 120, tips: ['Mano en el abdomen', 'El abdomen sube al inhalar', 'Ritmo lento y constante'] },
 }
 
-type Estado = 'idle' | 'activa' | 'completada'
+type Estado = 'idle' | 'cargando_ia' | 'activa' | 'finalizando' | 'completada'
+
+const BATCH_INTERVAL_MS = 3000
+const BATCH_SIZE = 15
 
 function SesionContent() {
   const params = useSearchParams()
@@ -20,77 +25,152 @@ function SesionContent() {
   const ejercicio = EJERCICIOS[ejercicioId] ?? EJERCICIOS['flexion-codo']
 
   const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const sesionIdRef = useRef<string | null>(null)
+  const frameBufferRef = useRef<Record<string, unknown>[]>([])
+  const batchTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
   const [estado, setEstado] = useState<Estado>('idle')
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [tiempoRestante, setTiempoRestante] = useState(ejercicio.duracion)
-  const [repeticiones, setRepeticiones] = useState(0)
-  const streamRef = useRef<MediaStream | null>(null)
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const repTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const [repeticionesCorrectas, setRepeticionesCorrectas] = useState(0)
+  const [totalFrames, setTotalFrames] = useState(0)
+  const [resumen, setResumen] = useState<{ repeticiones: number; score: number } | null>(null)
 
-  async function iniciar() {
-    setCameraError(null)
+  const { feedback, cargando: cargandoIA, error: errorIA, cargarModelo, iniciarDeteccion, detener: detenerDeteccion } = usePoseDetection(ejercicioId)
+
+  const prevCorrectoRef = useRef(false)
+
+  // Cuenta repeticiones cuando cambia correcto→incorrecto→correcto
+  useEffect(() => {
+    if (estado !== 'activa') return
+    if (feedback.correcto && !prevCorrectoRef.current) {
+      setRepeticionesCorrectas(prev => prev + 1)
+    }
+    prevCorrectoRef.current = feedback.correcto
+  }, [feedback.correcto, estado])
+
+  const flushFrames = useCallback(async () => {
+    if (!sesionIdRef.current || frameBufferRef.current.length === 0) return
+    const batch = frameBufferRef.current.splice(0, BATCH_SIZE)
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480, facingMode: 'user' },
-      })
+      await api.sesiones.enviarMetricas(sesionIdRef.current, batch)
+    } catch (e) {
+      console.error('[Sesión] Error enviando métricas:', e)
+    }
+  }, [])
+
+  const onFrame = useCallback((frameData: Record<string, unknown>) => {
+    frameBufferRef.current.push(frameData)
+    setTotalFrames(prev => prev + 1)
+  }, [])
+
+  const finalizar = useCallback(async () => {
+    setEstado('finalizando')
+    if (timerRef.current) clearInterval(timerRef.current)
+    if (batchTimerRef.current) clearInterval(batchTimerRef.current)
+    detenerDeteccion()
+    streamRef.current?.getTracks().forEach(t => t.stop())
+    await flushFrames()
+
+    if (sesionIdRef.current) {
+      try {
+        await api.sesiones.finalizar(sesionIdRef.current, {
+          porcentaje_completado: Math.round(((ejercicio.duracion - tiempoRestante) / ejercicio.duracion) * 100),
+        })
+        const res = await api.sesiones.resumen(sesionIdRef.current)
+        setResumen({ repeticiones: repeticionesCorrectas, score: res?.score_promedio ?? feedback.score })
+      } catch (e) {
+        setResumen({ repeticiones: repeticionesCorrectas, score: feedback.score })
+      }
+    } else {
+      setResumen({ repeticiones: repeticionesCorrectas, score: feedback.score })
+    }
+    setEstado('completada')
+  }, [detenerDeteccion, flushFrames, ejercicio.duracion, tiempoRestante, repeticionesCorrectas, feedback.score])
+
+  const iniciar = useCallback(async () => {
+    setCameraError(null)
+    setEstado('cargando_ia')
+    await cargarModelo()
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } })
       streamRef.current = stream
       if (videoRef.current) {
         videoRef.current.srcObject = stream
         await videoRef.current.play()
       }
-      setEstado('activa')
-      setTiempoRestante(ejercicio.duracion)
-      setRepeticiones(0)
-
-      // Cuenta regresiva
-      timerRef.current = setInterval(() => {
-        setTiempoRestante(prev => {
-          if (prev <= 1) {
-            finalizar()
-            return 0
-          }
-          return prev - 1
-        })
-      }, 1000)
-
-      // Simula repeticiones detectadas (placeholder hasta integrar MediaPipe WASM)
-      repTimerRef.current = setInterval(() => {
-        setRepeticiones(prev => prev + 1)
-      }, 4000)
-
     } catch {
-      setCameraError('No se pudo acceder a la cámara. Verifica que hayas dado permiso en el navegador.')
+      setCameraError('No se pudo acceder a la cámara. Habilita el permiso en el navegador.')
+      setEstado('idle')
+      return
     }
-  }
 
-  const finalizar = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current)
-    if (repTimerRef.current) clearInterval(repTimerRef.current)
-    streamRef.current?.getTracks().forEach(t => t.stop())
-    setEstado('completada')
-  }, [])
+    // Inicia sesión en el backend
+    try {
+      const sesion = await api.sesiones.iniciar({ ejercicio_id: undefined })
+      sesionIdRef.current = sesion.id
+    } catch {
+      // Si falla el backend, sigue funcionando localmente
+      console.warn('[Sesión] No se pudo registrar en el backend, sesión local')
+    }
+
+    setEstado('activa')
+    setTiempoRestante(ejercicio.duracion)
+    setRepeticionesCorrectas(0)
+    setTotalFrames(0)
+    prevCorrectoRef.current = false
+
+    // Cuenta regresiva
+    timerRef.current = setInterval(() => {
+      setTiempoRestante(prev => {
+        if (prev <= 1) { finalizar(); return 0 }
+        return prev - 1
+      })
+    }, 1000)
+
+    // Envío de métricas al backend cada 3s
+    batchTimerRef.current = setInterval(flushFrames, BATCH_INTERVAL_MS)
+
+    // Inicia detección de pose
+    if (videoRef.current) iniciarDeteccion(videoRef.current, onFrame)
+  }, [cargarModelo, ejercicio.duracion, finalizar, flushFrames, iniciarDeteccion, onFrame])
 
   useEffect(() => () => {
     if (timerRef.current) clearInterval(timerRef.current)
-    if (repTimerRef.current) clearInterval(repTimerRef.current)
+    if (batchTimerRef.current) clearInterval(batchTimerRef.current)
     streamRef.current?.getTracks().forEach(t => t.stop())
-  }, [])
+    detenerDeteccion()
+  }, [detenerDeteccion])
 
   const progreso = Math.round(((ejercicio.duracion - tiempoRestante) / ejercicio.duracion) * 100)
+  const scoreColor = feedback.score >= 80 ? 'text-green-400' : feedback.score >= 50 ? 'text-yellow-400' : 'text-red-400'
 
-  if (estado === 'completada') {
+  if (estado === 'completada' && resumen) {
     return (
       <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-8">
         <div className="bg-gray-800 rounded-2xl p-10 text-center max-w-md w-full">
           <div className="text-6xl mb-4">🎉</div>
           <h2 className="text-2xl font-bold mb-2">¡Sesión completada!</h2>
-          <p className="text-gray-400 mb-2">{ejercicio.nombre}</p>
-          <p className="text-violet-400 font-semibold mb-6">{repeticiones} repeticiones realizadas</p>
+          <p className="text-gray-400 mb-6">{ejercicio.nombre}</p>
+          <div className="grid grid-cols-2 gap-4 mb-8">
+            <div className="bg-gray-700 rounded-xl p-4">
+              <div className="text-3xl font-bold text-green-400">{resumen.repeticiones}</div>
+              <div className="text-xs text-gray-400 mt-1">Repeticiones correctas</div>
+            </div>
+            <div className="bg-gray-700 rounded-xl p-4">
+              <div className="text-3xl font-bold text-violet-400">{resumen.score}%</div>
+              <div className="text-xs text-gray-400 mt-1">Calidad del movimiento</div>
+            </div>
+          </div>
+          <p className="text-gray-500 text-sm mb-6">Tu fisioterapeuta podrá revisar los datos de esta sesión.</p>
           <div className="flex gap-3">
             <button onClick={() => router.push('/paciente/biblioteca')}
               className="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 rounded-xl transition-colors">
-              Otra vez
+              Otro ejercicio
             </button>
             <button onClick={() => router.push('/paciente/progreso')}
               className="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-semibold py-3 rounded-xl transition-colors">
@@ -105,97 +185,145 @@ function SesionContent() {
   return (
     <div className="min-h-screen bg-gray-900 text-white p-4 lg:p-8">
       <div className="flex items-center gap-4 mb-6">
-        <button onClick={() => router.back()} className="text-gray-400 hover:text-white transition-colors text-sm">
-          ← Volver
-        </button>
+        <button onClick={() => router.back()} className="text-gray-400 hover:text-white text-sm">← Volver</button>
         <h1 className="text-xl font-bold">{ejercicio.nombre}</h1>
-        {estado === 'activa' && (
-          <span className="ml-auto bg-red-600 text-white text-xs px-3 py-1 rounded-full animate-pulse font-bold">
-            ● EN VIVO
-          </span>
-        )}
+        {estado === 'activa' && <span className="ml-auto bg-red-600 text-xs px-3 py-1 rounded-full animate-pulse font-bold">● EN VIVO</span>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Cámara */}
         <div className="flex flex-col gap-4">
           <div className="rounded-2xl overflow-hidden bg-black aspect-video relative">
-            <video
-              ref={videoRef}
-              className="absolute inset-0 w-full h-full object-cover scale-x-[-1]"
-              muted
-              playsInline
-            />
-            {estado === 'idle' && !cameraError && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/80 gap-3 p-6 text-center">
-                <div className="text-5xl">📷</div>
-                <p className="text-gray-300">Presiona <strong className="text-white">Iniciar</strong> para activar la cámara</p>
-                <p className="text-gray-500 text-sm">{ejercicio.instruccion}</p>
+            <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover scale-x-[-1]" muted playsInline />
+            <canvas ref={canvasRef} className="absolute inset-0 w-full h-full scale-x-[-1] pointer-events-none" width={640} height={480} />
+
+            {(estado === 'idle' || estado === 'cargando_ia') && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/85 gap-3 p-6 text-center">
+                {estado === 'cargando_ia' ? (
+                  <>
+                    <div className="w-10 h-10 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                    <p className="text-gray-300">Cargando modelo de IA...</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-5xl">📷</div>
+                    <p className="text-gray-300 font-medium">{ejercicio.instruccion}</p>
+                    <p className="text-gray-500 text-sm">La IA analizará tu postura en tiempo real</p>
+                  </>
+                )}
               </div>
             )}
+
             {cameraError && (
               <div className="absolute inset-0 flex items-center justify-center bg-gray-900/90 text-red-400 text-center p-6">
-                <div>
-                  <div className="text-4xl mb-3">📵</div>
-                  <p>{cameraError}</p>
-                </div>
+                <div><div className="text-4xl mb-3">📵</div><p>{cameraError}</p></div>
+              </div>
+            )}
+
+            {errorIA && estado === 'activa' && (
+              <div className="absolute bottom-3 left-3 right-3 bg-yellow-900/80 text-yellow-300 text-xs p-2 rounded-lg">
+                ⚠ IA sin conexión — sesión continúa sin análisis de postura
               </div>
             )}
           </div>
 
           {/* Controles */}
-          <div className="flex gap-3">
-            {estado === 'idle' ? (
-              <button onClick={iniciar}
-                className="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-xl transition-colors">
-                ▶ Iniciar sesión
-              </button>
-            ) : (
-              <button onClick={finalizar}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-colors">
-                ■ Finalizar
-              </button>
-            )}
+          {estado === 'idle' && (
+            <button onClick={iniciar}
+              className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3.5 rounded-xl transition-colors">
+              ▶ Iniciar sesión
+            </button>
+          )}
+          {estado === 'cargando_ia' && (
+            <button disabled className="w-full bg-violet-800 text-violet-400 font-bold py-3.5 rounded-xl cursor-not-allowed">
+              Cargando IA...
+            </button>
+          )}
+          {estado === 'activa' && (
+            <button onClick={finalizar}
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-xl transition-colors">
+              ■ Finalizar sesión
+            </button>
+          )}
+
+          {/* Tips */}
+          <div className="bg-gray-800 rounded-2xl p-4">
+            <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Consejos</h3>
+            <ul className="space-y-1">
+              {ejercicio.tips.map(tip => (
+                <li key={tip} className="text-sm text-gray-300 flex gap-2"><span className="text-violet-400">•</span>{tip}</li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* Panel lateral */}
+        {/* Panel derecho */}
         <div className="flex flex-col gap-4">
-          {/* Instrucción */}
-          <div className="bg-gray-800 rounded-2xl p-5">
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-2">Instrucción</h3>
-            <p className="text-white">{ejercicio.instruccion}</p>
-          </div>
-
-          {/* Tiempo */}
-          <div className="bg-gray-800 rounded-2xl p-5">
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">Tiempo restante</h3>
-            <div className="text-5xl font-bold text-violet-400 text-center mb-3">
-              {String(Math.floor(tiempoRestante / 60)).padStart(2, '0')}:{String(tiempoRestante % 60).padStart(2, '0')}
-            </div>
-            <div className="w-full bg-gray-700 rounded-full h-2">
-              <div
-                className="bg-violet-500 h-2 rounded-full transition-all duration-1000"
-                style={{ width: `${progreso}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Repeticiones */}
-          <div className="bg-gray-800 rounded-2xl p-5 text-center">
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-2">Repeticiones detectadas</h3>
-            <div className="text-6xl font-bold text-green-400">{repeticiones}</div>
-            {estado === 'idle' && (
-              <p className="text-gray-500 text-xs mt-2">Inicia la sesión para comenzar el conteo</p>
+          {/* Feedback IA */}
+          <div className={`rounded-2xl p-5 border transition-colors ${feedback.correcto ? 'bg-green-900/30 border-green-700' : estado === 'activa' ? 'bg-red-900/20 border-red-800' : 'bg-gray-800 border-gray-700'}`}>
+            <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Análisis de postura IA</h3>
+            <p className={`text-lg font-semibold ${feedback.correcto ? 'text-green-400' : estado === 'activa' ? 'text-red-300' : 'text-gray-500'}`}>
+              {feedback.mensaje}
+            </p>
+            {estado === 'activa' && (
+              <div className="mt-3">
+                <div className="flex justify-between text-xs text-gray-400 mb-1">
+                  <span>Calidad del movimiento</span>
+                  <span className={scoreColor}>{feedback.score}%</span>
+                </div>
+                <div className="w-full bg-gray-700 rounded-full h-2">
+                  <div className={`h-2 rounded-full transition-all duration-300 ${feedback.score >= 80 ? 'bg-green-500' : feedback.score >= 50 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                    style={{ width: `${feedback.score}%` }} />
+                </div>
+              </div>
             )}
           </div>
 
-          {/* Estado IA */}
-          <div className={`rounded-2xl p-5 ${estado === 'activa' ? 'bg-green-900/40 border border-green-700' : 'bg-gray-800'}`}>
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-2">Estado</h3>
-            <p className={`font-semibold ${estado === 'activa' ? 'text-green-400' : 'text-gray-500'}`}>
-              {estado === 'idle' ? 'Esperando inicio...' : estado === 'activa' ? '✓ Sesión activa — cámara encendida' : 'Completado'}
-            </p>
+          {/* Ángulos articulares */}
+          {estado === 'activa' && (
+            <div className="bg-gray-800 rounded-2xl p-5">
+              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Ángulos articulares</h3>
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                {[
+                  ['Codo izq.', feedback.angulos.codo_izq],
+                  ['Codo der.', feedback.angulos.codo_der],
+                  ['Hombro izq.', feedback.angulos.hombro_izq],
+                  ['Hombro der.', feedback.angulos.hombro_der],
+                  ['Rodilla izq.', feedback.angulos.rodilla_izq],
+                  ['Rodilla der.', feedback.angulos.rodilla_der],
+                  ['Cadera izq.', feedback.angulos.cadera_izq],
+                  ['Cadera der.', feedback.angulos.cadera_der],
+                ].map(([label, val]) => (
+                  <div key={label as string} className="flex justify-between bg-gray-700/50 rounded-lg px-3 py-2">
+                    <span className="text-gray-400">{label}</span>
+                    <span className="font-mono text-white">{val !== null ? `${val}°` : '—'}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Tiempo */}
+          <div className="bg-gray-800 rounded-2xl p-5">
+            <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Tiempo restante</h3>
+            <div className="text-5xl font-bold text-violet-400 text-center mb-3 font-mono">
+              {String(Math.floor(tiempoRestante / 60)).padStart(2, '0')}:{String(tiempoRestante % 60).padStart(2, '0')}
+            </div>
+            <div className="w-full bg-gray-700 rounded-full h-2">
+              <div className="bg-violet-500 h-2 rounded-full transition-all duration-1000" style={{ width: `${progreso}%` }} />
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-gray-800 rounded-2xl p-4 text-center">
+              <div className="text-3xl font-bold text-green-400">{repeticionesCorrectas}</div>
+              <div className="text-xs text-gray-400 mt-1">Reps. correctas</div>
+            </div>
+            <div className="bg-gray-800 rounded-2xl p-4 text-center">
+              <div className="text-3xl font-bold text-blue-400">{totalFrames}</div>
+              <div className="text-xs text-gray-400 mt-1">Frames analizados</div>
+            </div>
           </div>
         </div>
       </div>

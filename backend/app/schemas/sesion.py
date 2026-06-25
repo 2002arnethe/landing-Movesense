@@ -11,7 +11,7 @@ class IniciarSesionRequest(BaseModel):
 
 
 class FrameMetricaDTO(BaseModel):
-    timestamp_ms: int
+    timestamp_ms: int | None = None
     frame_numero: int | None = None
     angulo_codo_der: float | None = None
     angulo_codo_izq: float | None = None

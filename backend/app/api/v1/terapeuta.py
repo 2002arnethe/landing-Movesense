@@ -108,6 +108,51 @@ async def analitica_paciente(
     return {"paciente_id": str(paciente_id), "evolucion_sesiones": evolucion}
 
 
+@router.get("/mis-pacientes/sesiones-recientes")
+async def sesiones_recientes_pacientes(
+    current_user: TokenPayload = Depends(require_terapeuta),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lista las últimas sesiones de todos los pacientes del terapeuta."""
+    from app.models.relacion import RelacionTerapeutaPaciente
+    from datetime import datetime, timedelta, timezone
+
+    relaciones = await db.execute(
+        select(RelacionTerapeutaPaciente.paciente_id).where(
+            RelacionTerapeutaPaciente.terapeuta_id == current_user.user_id,
+            RelacionTerapeutaPaciente.activo == True,
+        )
+    )
+    paciente_ids = [r[0] for r in relaciones.all()]
+    if not paciente_ids:
+        return {"sesiones": []}
+
+    rows = await db.execute(
+        select(SesionEjercicio, ResumenSesion, Usuario)
+        .join(ResumenSesion, ResumenSesion.sesion_id == SesionEjercicio.id, isouter=True)
+        .join(Usuario, Usuario.id == SesionEjercicio.paciente_id)
+        .where(SesionEjercicio.paciente_id.in_(paciente_ids), SesionEjercicio.completado == True)
+        .order_by(SesionEjercicio.inicio_en.desc())
+        .limit(20)
+    )
+
+    sesiones = []
+    for sesion, resumen, paciente in rows.all():
+        sesiones.append({
+            "sesion_id": str(sesion.id),
+            "paciente_nombre": f"{paciente.nombre} {paciente.apellido}",
+            "fecha": sesion.inicio_en.isoformat(),
+            "duracion_seg": sesion.duracion_real_seg,
+            "porcentaje_completado": sesion.porcentaje_completado,
+            "repeticiones_correctas": resumen.repeticiones_correctas if resumen else None,
+            "score_postura_promedio": float(resumen.score_postura_promedio) if resumen and resumen.score_postura_promedio else None,
+            "efectividad_pct": float(resumen.efectividad_pct) if resumen and resumen.efectividad_pct else None,
+            "rom_maximo": resumen.rom_maximo_json if resumen else None,
+        })
+
+    return {"sesiones": sesiones}
+
+
 @router.post("/pacientes/{paciente_id}/rutinas")
 async def asignar_rutina(
     paciente_id: UUID,
