@@ -3,25 +3,22 @@ from typing import Any
 import hashlib
 import uuid
 
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-
-def _prepare(plain: str) -> str:
-    # bcrypt trunca a 72 bytes; pre-hasheamos con SHA-256 para evitar el límite
-    return hashlib.sha256(plain.encode()).hexdigest()
+def _prepare(plain: str) -> bytes:
+    return hashlib.sha256(plain.encode()).hexdigest().encode()
 
 
 def hash_password(plain: str) -> str:
-    return pwd_context.hash(_prepare(plain))
+    return bcrypt.hashpw(_prepare(plain), bcrypt.gensalt()).decode()
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(_prepare(plain), hashed)
+    return bcrypt.checkpw(_prepare(plain), hashed.encode())
 
 
 def _build_token(subject: str, extra: dict[str, Any], expire_delta: timedelta) -> str:
